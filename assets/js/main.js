@@ -62,8 +62,39 @@
      todo lo que ya está en pantalla o arriba de ella (a los 4 s y cada vez que se deja de desplazar). */
   var html = doc.documentElement;
   var items = Array.prototype.slice.call(doc.querySelectorAll('[data-reveal]'));
-  function showAll() { items.forEach(function (el) { el.classList.add('is-in'); }); }
   function inOrAbove(r) { return r.top < (window.innerHeight || html.clientHeight); }
+
+  /* Superficie en m²: cuenta de 0 al valor real al entrar en pantalla. El valor real está en el HTML;
+     solo se pone en cero lo que todavía no se ve, y la caja queda fija para que nada se mueva. */
+  function fmt(v) { return v.toFixed(2).replace('.', ','); }
+  function prepCount(el) {
+    var num = el.querySelector('.metraje__num');
+    if (!num || el.dataset.ready) return;
+    num.style.minWidth = Math.ceil(num.getBoundingClientRect().width) + 'px';
+    num.textContent = fmt(0);
+    el.dataset.ready = '1';
+  }
+  function runCount(el) {
+    var num = el.querySelector('.metraje__num');
+    var end = parseFloat(el.dataset.count);
+    if (!num || !el.dataset.ready || el.dataset.done) return;
+    el.dataset.done = '1';
+    var t0 = null, dur = 1400;
+    function tick(t) {
+      if (t0 === null) t0 = t;
+      var k = Math.min(1, (t - t0) / dur);
+      var e = 1 - Math.pow(2, -10 * k);
+      num.textContent = fmt(k < 1 ? end * e : end);
+      if (k < 1) requestAnimationFrame(tick); else num.style.minWidth = '';
+    }
+    requestAnimationFrame(tick);
+  }
+  function reveal(el) {
+    el.classList.add('is-in');
+    if (el.dataset.reveal === 'count') runCount(el);
+  }
+  function showAll() { items.forEach(function (el) { el.classList.add('is-in'); }); }
+
   if (!('IntersectionObserver' in window) || reduce.matches) {
     showAll();
   } else {
@@ -73,7 +104,9 @@
       if (first) { armed = true; html.classList.add('reveal-on'); }
       entries.forEach(function (en) {
         if (en.isIntersecting || (first && inOrAbove(en.boundingClientRect))) {
-          en.target.classList.add('is-in'); io.unobserve(en.target);
+          reveal(en.target); io.unobserve(en.target);
+        } else if (first && en.target.dataset.reveal === 'count') {
+          prepCount(en.target);
         }
       });
     }, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
@@ -81,7 +114,7 @@
 
     var rescue = function () {
       items.forEach(function (el) {
-        if (!el.classList.contains('is-in') && inOrAbove(el.getBoundingClientRect())) { el.classList.add('is-in'); io.unobserve(el); }
+        if (!el.classList.contains('is-in') && inOrAbove(el.getBoundingClientRect())) { reveal(el); io.unobserve(el); }
       });
     };
     setTimeout(function () {
@@ -92,6 +125,127 @@
       clearTimeout(idle);
       idle = setTimeout(function () { if (armed) rescue(); }, 600);
     }, { passive: true });
+  }
+
+  /* Carruseles: deslizar con el dedo, botones visibles y flechas del teclado */
+  doc.querySelectorAll('[data-carousel]').forEach(function (c) {
+    var track = c.querySelector('[data-track]');
+    var slides = Array.prototype.slice.call(track.children);
+    var n = slides.length;
+    var ci = c.querySelector('[data-ci]');
+    var prev = c.querySelector('[data-prev]');
+    var next = c.querySelector('[data-next]');
+    function stepW() { return n > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : track.clientWidth; }
+    function maxScroll() { return Math.max(0, track.scrollWidth - track.clientWidth); }
+    function idx() { return Math.round(track.scrollLeft / stepW()); }
+    function visible() { var st = stepW(), gap = st - slides[0].offsetWidth; return Math.max(1, Math.floor((track.clientWidth + gap + 2) / st)); }
+    function update() {
+      if (getComputedStyle(track).overflowX === 'visible') return;
+      var vis = visible();
+      var atEnd = track.scrollLeft >= maxScroll() - 2;
+      var first = atEnd ? n - vis : Math.min(idx(), n - 1);
+      if (ci) ci.textContent = vis > 1 ? (first + 1) + '–' + (first + vis) : String(first + 1);
+      if (prev) prev.disabled = track.scrollLeft <= 2;
+      if (next) next.disabled = atEnd;
+    }
+    function go(i) {
+      i = Math.max(0, Math.min(i, n - 1));
+      var left = Math.min(slides[i].offsetLeft - slides[0].offsetLeft, maxScroll());
+      track.scrollTo({ left: left, behavior: reduce.matches ? 'auto' : 'smooth' });
+    }
+    var busy = false;
+    track.addEventListener('scroll', function () {
+      if (busy) return; busy = true;
+      requestAnimationFrame(function () { update(); busy = false; });
+    }, { passive: true });
+    if (prev) prev.addEventListener('click', function () { go(idx() - 1); });
+    if (next) next.addEventListener('click', function () { go(track.scrollLeft >= maxScroll() - 2 ? n - 1 : idx() + 1); });
+    track.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(idx() + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); go(idx() - 1); }
+    });
+    window.addEventListener('resize', update, { passive: true });
+    update();
+  });
+
+  /* Movimiento ligado al desplazamiento: profundidad en las imágenes (la foto se mueve más lento
+     que su marco), los momentos que se expanden a pantalla completa y los tres tiempos de
+     "Refugios del viento". Todo sale de la posición de la página (no depende de observadores),
+     solo usa transform y opacidad, y no se activa con movimiento reducido. */
+  if (!reduce.matches) {
+    var vh = window.innerHeight;
+    var desk = window.matchMedia('(min-width: 900px)');
+    var par = Array.prototype.slice.call(doc.querySelectorAll('.pane:not(.carrusel__pane) > picture'));
+    var xps = Array.prototype.slice.call(doc.querySelectorAll('[data-xp]')).map(function (el) {
+      return { el: el, frame: el.querySelector('.xp__frame'), pic: el.querySelector('.xp__frame > picture'),
+        copy: el.querySelector('.xp__copy'), k0: parseFloat(el.getAttribute('data-xp')) || 0.74 };
+    });
+    var vi = doc.querySelector('[data-viento]');
+    var viSteps = vi ? Array.prototype.slice.call(vi.querySelectorAll('.viento__step')) : [];
+    var viStage = vi ? vi.querySelector('.viento__stage') : null;
+    var viCur = 0;
+    var sheen = vi ? vi.querySelector('.viento__sheen') : null;
+    /* las ráfagas avanzan con el desplazamiento (no hay bucle infinito): cada una a su ritmo */
+    var gusts = vi ? Array.prototype.slice.call(vi.querySelectorAll('.viento__gust')).map(function (g) {
+      return { el: g, x0: parseFloat(g.style.getPropertyValue('--sx')) || 0, k: 0.5 / (parseFloat(g.style.getPropertyValue('--t')) || 6) };
+    }) : [];
+    var clamp01 = function (v) { return v < 0 ? 0 : (v > 1 ? 1 : v); };
+    var easeOut = function (t) { return 1 - Math.pow(1 - t, 3); };
+    if (vi) vi.classList.add('viento--live');
+    xps.forEach(function (x) { x.el.classList.add('xp--live'); });
+
+    var frame = function () {
+      /* primero se mide todo, después se escribe */
+      var pr = par.map(function (p) { return p.parentNode.getBoundingClientRect(); });
+      var xr = xps.map(function (x) { return x.el.getBoundingClientRect(); });
+      var st = viSteps.map(function (s) { return s.getBoundingClientRect().top; });
+      var sr = viStage ? viStage.getBoundingClientRect() : null;
+
+      par.forEach(function (p, i) {
+        var r = pr[i];
+        if (r.bottom < -80 || r.top > vh + 80) return;
+        var t = (vh - r.top) / (vh + r.height);
+        p.style.transform = 'translate3d(0,' + ((0.5 - t) * r.height * 0.1).toFixed(1) + 'px,0) scale(1.12)';
+      });
+      xps.forEach(function (x, i) {
+        var r = xr[i];
+        var p = clamp01(-r.top / Math.max(1, r.height - vh));
+        var e = easeOut(clamp01(p / 0.6));
+        x.frame.style.transform = 'scale(' + (x.k0 + (1 - x.k0) * e).toFixed(4) + ')';
+        if (x.pic) x.pic.style.transform = 'scale(' + (1 + (1 - e) * 0.18).toFixed(4) + ')';
+        if (x.copy) {
+          var o = clamp01((p - 0.42) / 0.3);
+          x.copy.style.opacity = o.toFixed(3);
+          x.copy.style.transform = 'translate3d(0,' + ((1 - o) * 28).toFixed(1) + 'px,0)';
+        }
+      });
+      if (vi) {
+        var line = vh * (desk.matches ? 0.5 : 0.72), n = 1;
+        st.forEach(function (top, i) { if (top <= line) n = i + 1; });
+        if (n !== viCur) {
+          viCur = n;
+          vi.setAttribute('data-step', String(n));
+          viSteps.forEach(function (s, i) { s.classList.toggle('is-current', i + 1 === n); });
+        }
+        if (sr.bottom > 0 && sr.top < vh) {
+          var sy = window.scrollY;
+          /* el brillo del vidrio cruza en diagonal mientras avanzan los tiempos */
+          if (sheen) sheen.style.transform = 'translate3d(' + (clamp01((line - st[0]) / Math.max(1, st[2] - st[0])) * 120 - 60).toFixed(1) + '%,0,0)';
+          gusts.forEach(function (g) {
+            var x = ((g.x0 + 100 + sy * g.k) % 200) - 100;
+            g.el.style.transform = 'translateX(' + x.toFixed(2) + '%)';
+          });
+        }
+      }
+    };
+    var queued = false;
+    var queue = function () {
+      if (queued) return; queued = true;
+      requestAnimationFrame(function () { queued = false; frame(); });
+    };
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', function () { vh = window.innerHeight; queue(); }, { passive: true });
+    frame();
   }
 
   /* Sección activa en el menú. La terraza y la fogata cuentan como Cafetería y el cierre como Galería;

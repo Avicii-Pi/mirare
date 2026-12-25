@@ -5,6 +5,14 @@ Files in this folder (web subsets, latin and latin-ext):
   sofia-sans-latin.woff2, sofia-sans-latin-ext.woff2
   sofia-sans-extra-condensed-300-latin.woff2, sofia-sans-extra-condensed-300-latin-ext.woff2
 
+Noto Serif Display
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
+
+Files in this folder (static instances: width 62.5, weight 300; web subset, latin):
+  noto-serif-display-xcond-300-latin.woff2, noto-serif-display-xcond-300-italic-latin.woff2
+
+Both families:
+
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 https://openfontlicense.org
