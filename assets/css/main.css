@@ -463,7 +463,10 @@ button{font:inherit;color:inherit}
 @media (prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}
   /* portada: la foto se asienta, el nombre sube desde su franja y el resto llega después */
-  .hero-media img{animation:settle 2.6s var(--ease) both}
+  /* acercamiento lento de la portada, como una toma de cámara: arranca desde la foto quieta (sin salto), no se repite
+     y se queda en el tope. Solo con JS (.hero-zoom); si hay video, el video lo reemplaza. */
+  .hero-zoom img{transform-origin:50% 45%;animation:drift var(--zt,28s) cubic-bezier(.28,.08,.42,1) both}
+  .hero-zoom.has-video img{animation:none}
   .hero-name__in{animation:rise-in 1.3s var(--ease) .2s both}
   .hero-sub{animation:up .9s var(--ease) .5s both}
   .hero-foot{animation:up .9s var(--ease) .65s both}
@@ -505,12 +508,11 @@ button{font:inherit;color:inherit}
   .lb__stage picture.is-leaving{opacity:0}
 }
 @keyframes rise-in{from{transform:translate3d(0,108%,0)}to{transform:none}}
-@keyframes settle{from{transform:scale(1.08)}to{transform:none}}
-/* escritorio: acercamiento lento de la foto de portada (tope 1,06 para cuidar la nitidez) */
-@keyframes drift{from{transform:scale(1)}to{transform:scale(1.06)}}
+/* tope del acercamiento: 1,07 en el teléfono (el recorte vertical mide 608×1080) y 1,06 en escritorio */
+@keyframes drift{from{transform:scale(1)}to{transform:scale(var(--zmax,1.07))}}
 @keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:no-preference) and (min-width:900px){
   .viento__step{min-height:60vh}
-  .hero-media img{animation:drift 32s cubic-bezier(.33,0,.4,1) both}
+  .hero-zoom{--zmax:1.06;--zt:32s}
 }

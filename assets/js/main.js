@@ -8,6 +8,8 @@
      Con movimiento reducido o ahorro de datos, queda la foto. El video aparece con fundido cuando ya se
      reproduce; si falla, se quita y la foto sigue ahí, sin parpadeo. */
   var heroMedia = doc.querySelector('[data-hero-media]');
+  /* acercamiento lento de la foto (CSS): solo con JS y sin movimiento reducido; sin JS la foto queda quieta */
+  if (heroMedia && !reduce.matches) heroMedia.classList.add('hero-zoom');
   var saveData = navigator.connection && navigator.connection.saveData;
   if (heroMedia && !reduce.matches && !saveData) {
     var vsrc = window.matchMedia('(max-width: 899px)').matches ? heroMedia.getAttribute('data-video-v') : heroMedia.getAttribute('data-video-h');
