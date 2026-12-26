@@ -4,8 +4,34 @@
   var doc = document;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  /* El trazo del techo: longitud real en pantalla para dibujarlo completo */
-  var roofs = doc.querySelectorAll('.hero-roof, .cierre__roof');
+  /* Video de portada: solo se inserta si hay ruta en data-video-v (teléfono) o data-video-h (escritorio).
+     Con movimiento reducido o ahorro de datos, queda la foto. El video aparece con fundido cuando ya se
+     reproduce; si falla, se quita y la foto sigue ahí, sin parpadeo. */
+  var heroMedia = doc.querySelector('[data-hero-media]');
+  var saveData = navigator.connection && navigator.connection.saveData;
+  if (heroMedia && !reduce.matches && !saveData) {
+    var vsrc = window.matchMedia('(max-width: 899px)').matches ? heroMedia.getAttribute('data-video-v') : heroMedia.getAttribute('data-video-h');
+    if (vsrc) {
+      var v = doc.createElement('video');
+      var still = heroMedia.querySelector('img');
+      v.className = 'hero-video';
+      v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+      ['muted', 'playsinline', 'autoplay', 'loop'].forEach(function (a) { v.setAttribute(a, ''); });
+      v.setAttribute('preload', 'metadata');
+      v.setAttribute('aria-hidden', 'true');
+      v.setAttribute('tabindex', '-1');
+      if (still) v.poster = still.currentSrc || still.src;
+      v.addEventListener('playing', function () { heroMedia.classList.add('has-video'); }, { once: true });
+      v.addEventListener('error', function () { heroMedia.classList.remove('has-video'); if (v.parentNode) v.parentNode.removeChild(v); }, { once: true });
+      v.src = vsrc;
+      heroMedia.appendChild(v);
+      var tryPlay = v.play();
+      if (tryPlay && tryPlay.catch) tryPlay.catch(function () { /* sin reproducción automática: queda la foto */ });
+    }
+  }
+
+  /* El trazo del techo del cierre: longitud real en pantalla para dibujarlo completo */
+  var roofs = doc.querySelectorAll('.cierre__roof');
   function measureRoofs() {
     roofs.forEach(function (svg) {
       var line = svg.querySelector('polyline');
@@ -137,22 +163,28 @@
     var ci = c.querySelector('[data-ci]');
     var prev = c.querySelector('[data-prev]');
     var next = c.querySelector('[data-next]');
-    function stepW() { return n > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : track.clientWidth; }
+    /* sirve también para láminas de anchos distintos (la galería): todo se mide por la posición de cada una */
+    function off(i) { return slides[i].offsetLeft - slides[0].offsetLeft; }
     function maxScroll() { return Math.max(0, track.scrollWidth - track.clientWidth); }
-    function idx() { return Math.round(track.scrollLeft / stepW()); }
-    function visible() { var st = stepW(), gap = st - slides[0].offsetWidth; return Math.max(1, Math.floor((track.clientWidth + gap + 2) / st)); }
+    function idx() {
+      var x = track.scrollLeft, best = 0;
+      for (var i = 1; i < n; i++) { if (Math.abs(off(i) - x) < Math.abs(off(best) - x)) best = i; }
+      return best;
+    }
     function update() {
       if (getComputedStyle(track).overflowX === 'visible') return;
-      var vis = visible();
-      var atEnd = track.scrollLeft >= maxScroll() - 2;
-      var first = atEnd ? n - vis : Math.min(idx(), n - 1);
-      if (ci) ci.textContent = vis > 1 ? (first + 1) + '–' + (first + vis) : String(first + 1);
+      var x = track.scrollLeft, w = track.clientWidth;
+      var atEnd = x >= maxScroll() - 2;
+      var first = idx(), last = first;
+      for (var j = first + 1; j < n; j++) { if (off(j) + slides[j].offsetWidth <= x + w + 2) last = j; }
+      if (atEnd) last = n - 1;
+      if (ci) ci.textContent = last > first ? (first + 1) + '–' + (last + 1) : String(first + 1);
       if (prev) prev.disabled = track.scrollLeft <= 2;
       if (next) next.disabled = atEnd;
     }
     function go(i) {
       i = Math.max(0, Math.min(i, n - 1));
-      var left = Math.min(slides[i].offsetLeft - slides[0].offsetLeft, maxScroll());
+      var left = Math.min(off(i), maxScroll());
       track.scrollTo({ left: left, behavior: reduce.matches ? 'auto' : 'smooth' });
     }
     var busy = false;
@@ -177,7 +209,6 @@
      activo; el fundido entre las tres miradas lo hace el CSS. */
   if (!reduce.matches) {
     var vh = window.innerHeight;
-    var desk = window.matchMedia('(min-width: 900px)');
     var par = Array.prototype.slice.call(doc.querySelectorAll('.pane:not(.carrusel__pane) > picture'));
     var xps = Array.prototype.slice.call(doc.querySelectorAll('[data-xp]')).map(function (el) {
       return { el: el, frame: el.querySelector('.xp__frame'), pic: el.querySelector('.xp__frame > picture'),
@@ -185,6 +216,7 @@
     });
     var vi = doc.querySelector('[data-viento]');
     var viSteps = vi ? Array.prototype.slice.call(vi.querySelectorAll('.viento__step')) : [];
+    var viPin = vi ? vi.querySelector('.viento__pin') : null;
     var viCur = 0;
     var clamp01 = function (v) { return v < 0 ? 0 : (v > 1 ? 1 : v); };
     var easeOut = function (t) { return 1 - Math.pow(1 - t, 3); };
@@ -195,7 +227,9 @@
       /* primero se mide todo, después se escribe */
       var pr = par.map(function (p) { return p.parentNode.getBoundingClientRect(); });
       var xr = xps.map(function (x) { return x.el.getBoundingClientRect(); });
-      var st = viSteps.map(function (s) { return s.getBoundingClientRect().top; });
+      var vr = vi ? vi.getBoundingClientRect() : null;
+      var pinH = viPin ? viPin.getBoundingClientRect().height : 0;
+      var headH = head.getBoundingClientRect().height;
 
       par.forEach(function (p, i) {
         var r = pr[i];
@@ -218,8 +252,10 @@
         }
       });
       if (vi) {
-        var line = vh * (desk.matches ? 0.5 : 0.72), n = 1;
-        st.forEach(function (top, i) { if (top <= line) n = i + 1; });
+        /* escena y texto están fijos: el tiempo actual sale del avance dentro de la sección */
+        var room = Math.max(1, vr.height - pinH);
+        var pg = clamp01((headH - vr.top) / room);
+        var n = Math.min(viSteps.length, Math.floor(pg * viSteps.length) + 1);
         if (n !== viCur) {
           viCur = n;
           vi.setAttribute('data-step', String(n));
