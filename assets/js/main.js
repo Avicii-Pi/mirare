@@ -70,7 +70,9 @@
   function prepCount(el) {
     var num = el.querySelector('.metraje__num');
     if (!num || el.dataset.ready) return;
-    num.style.minWidth = Math.ceil(num.getBoundingClientRect().width) + 'px';
+    /* ancho exacto del valor final, en em: no cambia al contar ni al terminar y sigue a la letra si cambia la pantalla */
+    var fs = parseFloat(window.getComputedStyle(num).fontSize) || 1;
+    num.style.width = (num.getBoundingClientRect().width / fs).toFixed(4) + 'em';
     num.textContent = fmt(0);
     el.dataset.ready = '1';
   }
@@ -85,7 +87,7 @@
       var k = Math.min(1, (t - t0) / dur);
       var e = 1 - Math.pow(2, -10 * k);
       num.textContent = fmt(k < 1 ? end * e : end);
-      if (k < 1) requestAnimationFrame(tick); else num.style.minWidth = '';
+      if (k < 1) requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
   }
@@ -198,15 +200,17 @@
       par.forEach(function (p, i) {
         var r = pr[i];
         if (r.bottom < -80 || r.top > vh + 80) return;
-        var t = (vh - r.top) / (vh + r.height);
-        p.style.transform = 'translate3d(0,' + ((0.5 - t) * r.height * 0.1).toFixed(1) + 'px,0) scale(1.12)';
+        /* escala 1,07: deja un 3,5 % de margen por lado; el recorrido usa ±3 %, así nunca asoma el fondo
+           y la foto pierde el mínimo de nitidez */
+        var t = clamp01((vh - r.top) / (vh + r.height));
+        p.style.transform = 'translate3d(0,' + ((0.5 - t) * r.height * 0.06).toFixed(1) + 'px,0) scale(1.07)';
       });
       xps.forEach(function (x, i) {
         var r = xr[i];
         var p = clamp01(-r.top / Math.max(1, r.height - vh));
         var e = easeOut(clamp01(p / 0.6));
         x.frame.style.transform = 'scale(' + (x.k0 + (1 - x.k0) * e).toFixed(4) + ')';
-        if (x.pic) x.pic.style.transform = 'scale(' + (1 + (1 - e) * 0.18).toFixed(4) + ')';
+        if (x.pic) x.pic.style.transform = 'scale(' + (1 + (1 - e) * 0.1).toFixed(4) + ')';
         if (x.copy) {
           var o = clamp01((p - 0.42) / 0.3);
           x.copy.style.opacity = o.toFixed(3);
