@@ -5,7 +5,7 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   /* El trazo del techo: longitud real en pantalla para dibujarlo completo */
-  var roofs = doc.querySelectorAll('.hero-roof, .cierre__roof, .viento__svg');
+  var roofs = doc.querySelectorAll('.hero-roof, .cierre__roof');
   function measureRoofs() {
     roofs.forEach(function (svg) {
       var line = svg.querySelector('polyline');
@@ -17,18 +17,10 @@
         len += Math.hypot((pts[i][0] - pts[i - 1][0]) * sx, (pts[i][1] - pts[i - 1][1]) * sy);
       }
       svg.style.setProperty('--len', Math.ceil(len + 20) + 'px');
-      svg._len = Math.ceil(len + 20);
     });
   }
   measureRoofs();
   window.addEventListener('resize', measureRoofs, { passive: true });
-
-  /* "Refugios del viento": variante de movimiento mientras Gozz elige (?anim=a|b|c; a por defecto) */
-  var viAnim = 'a';
-  try { viAnim = String(new URLSearchParams(window.location.search).get('anim') || 'a').toLowerCase(); } catch (e) {}
-  if (['a', 'b', 'c'].indexOf(viAnim) < 0) viAnim = 'a';
-  var viEl = doc.querySelector('[data-viento]');
-  if (viEl) viEl.setAttribute('data-anim', viAnim);
 
   /* Cabecera: se vuelve sólida al bajar */
   var head = doc.querySelector('[data-head]');
@@ -179,7 +171,8 @@
   /* Movimiento ligado al desplazamiento: profundidad en las imágenes (la foto se mueve más lento
      que su marco), los momentos que se expanden a pantalla completa y los tres tiempos de
      "Refugios del viento". Todo sale de la posición de la página (no depende de observadores),
-     solo usa transform, opacidad, clip-path y stroke-dashoffset, y no se activa con movimiento reducido. */
+     solo usa transform y opacidad, y no se activa con movimiento reducido. En los tres tiempos el JS solo marca el paso
+     activo; el fundido entre las tres miradas lo hace el CSS. */
   if (!reduce.matches) {
     var vh = window.innerHeight;
     var desk = window.matchMedia('(min-width: 900px)');
@@ -190,13 +183,7 @@
     });
     var vi = doc.querySelector('[data-viento]');
     var viSteps = vi ? Array.prototype.slice.call(vi.querySelectorAll('.viento__step')) : [];
-    var viStage = vi ? vi.querySelector('.viento__stage') : null;
     var viCur = 0;
-    var viMedia = vi ? vi.querySelector('.viento__media') : null;
-    var viPic = vi ? vi.querySelector('.viento__shot--2 > picture') : null;
-    var viSvg = vi ? vi.querySelector('.viento__svg') : null;
-    var viRoof = viSvg ? viSvg.querySelector('polyline') : null;
-    var smooth = function (t) { return t * t * (3 - 2 * t); };
     var clamp01 = function (v) { return v < 0 ? 0 : (v > 1 ? 1 : v); };
     var easeOut = function (t) { return 1 - Math.pow(1 - t, 3); };
     if (vi) vi.classList.add('viento--live');
@@ -207,7 +194,6 @@
       var pr = par.map(function (p) { return p.parentNode.getBoundingClientRect(); });
       var xr = xps.map(function (x) { return x.el.getBoundingClientRect(); });
       var st = viSteps.map(function (s) { return s.getBoundingClientRect().top; });
-      var sr = viStage ? viStage.getBoundingClientRect() : null;
 
       par.forEach(function (p, i) {
         var r = pr[i];
@@ -234,23 +220,6 @@
           viCur = n;
           vi.setAttribute('data-step', String(n));
           viSteps.forEach(function (s, i) { s.classList.toggle('is-current', i + 1 === n); });
-        }
-        if (sr.bottom > -vh && sr.top < vh * 2) {
-          /* avance continuo: 0 cuando entra el 01, 1 en el 02 y 2 en el 03 */
-          var seg = function (i) { return clamp01((line - st[i]) / Math.max(1, st[i + 1] - st[i])); };
-          var P = seg(0) + seg(1);
-          var anim = vi.getAttribute('data-anim');
-          var len = viSvg._len || 0;
-          if (anim === 'a') {
-            /* A: el paisaje se abre desde la línea del horizonte, con un acercamiento lento */
-            var o = smooth(clamp01(P / 2));
-            viMedia.style.clipPath = 'inset(' + ((1 - o) * 46).toFixed(2) + '% 0 ' + ((1 - o) * 50).toFixed(2) + '% 0)';
-            viPic.style.transform = 'scale(' + (1.12 - 0.12 * o).toFixed(4) + ')';
-            viRoof.style.strokeDashoffset = ((len + 2) * (1 - smooth(clamp01((P - 0.2) / 0.8)))).toFixed(1) + 'px';
-          } else if (anim === 'c') {
-            /* C: solo la línea del techo se dibuja sobre la foto quieta */
-            viRoof.style.strokeDashoffset = ((len + 2) * (1 - clamp01(P / 2))).toFixed(1) + 'px';
-          }
         }
       }
     };
