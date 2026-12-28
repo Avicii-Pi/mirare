@@ -28,9 +28,8 @@
   --paper:#efe9df;        /* blanco cálido */
   --paper-2:#d8d2c7;
   --paper-3:#aaa397;
-  --sky-mid:#ccd4d1;
-  --sky:#ebe5db;
-  --ink-soft:#3a3c3b;     /* texto secundario sobre cielo */
+  --ink-2:#1b1e1f;        /* metal 2: segundo tono de metal, para separar capítulos oscuros sin líneas */
+  --sky-mid:#ccd4d1;      /* cielo medio: color de carga de las imágenes claras */
   --cedar:#c79f73;        /* madera, solo acento */
   --f-display:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;
   --f-text:"Sofia Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -56,8 +55,6 @@ ol,ul{padding:0;list-style:none}
 button{font:inherit;color:inherit}
 ::selection{background:var(--cedar);color:var(--ink)}
 :focus-visible{outline:2px solid var(--cedar);outline-offset:3px}
-/* sobre cielo, el foco va en metal negro (la madera no llega a 3:1 sobre el cielo claro) */
-.sec--sky :focus-visible{outline-color:var(--ink)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .skip{position:absolute;left:var(--gutter);top:-80px;z-index:100;background:var(--paper);color:var(--ink);padding:12px 16px;font-weight:600}
 .skip:focus{top:12px}
@@ -142,9 +139,7 @@ button{font:inherit;color:inherit}
   text-shadow:0 1px 2px rgba(20,22,23,.9),0 0 14px rgba(20,22,23,.7);pointer-events:none}
 .note::before{content:"";position:absolute;z-index:-1;inset:-12px -8px -10px -26px;background:radial-gradient(closest-side,rgba(20,22,23,.9) 0%,rgba(20,22,23,.82) 52%,rgba(20,22,23,.4) 80%,rgba(20,22,23,0) 100%)}
 /* color de carga claro para los marcos cuya imagen es clara (cielo, muros): así no hay un destello oscuro */
-.pane.ph-claro,.xp__frame.ph-claro{background-color:var(--sky-mid)}
-@media (max-width:899px){.pane.ph-claro-m{background-color:var(--sky-mid)}}
-@media (min-width:900px){.pane.ph-claro-d{background-color:var(--sky-mid)}}
+.xp__frame.ph-claro{background-color:var(--sky-mid)}
 .note--top{top:calc(var(--head-h) + 4px);bottom:auto}
 .note--hero{z-index:3}
 .note--hero::before,.note--velo::before{content:none} /* el velo de la escena ya hace de fondo: sin halo */
@@ -152,18 +147,17 @@ button{font:inherit;color:inherit}
 
 /* ---------- secciones ---------- */
 .sec{--ground:var(--ink);position:relative;padding:var(--s6) var(--gutter);background:var(--ground)}
-.sec--sky{--ground:var(--sky);color:var(--ink)}
-.sec:not(.sec--sky),.site-foot,.xp,.pausa,.site-head::before{background-image:var(--grain)}
-.sec--roofed{padding-bottom:calc(var(--s6) + clamp(56px,11vw,160px))}
-/* teléfono: entre dos secciones oscuras seguidas no se suman dos márgenes completos */
+/* Glamping: capítulo en metal 2, un tono apenas más claro que el metal negro. Separa el ritmo sin líneas. */
+.sec--metal2{--ground:var(--ink-2)}
+.sec,.site-foot,.xp,.pausa,.site-head::before{background-image:var(--grain)}
+/* teléfono: entre dos secciones del mismo tono seguidas no se suman dos márgenes completos;
+   donde cambia el tono (metal 2) cada lado conserva su margen entero */
 @media (max-width:899px){
-  .sec:not(.sec--sky) + .sec:not(.sec--sky),.xp + .sec{padding-top:var(--s4)}
-  .sec:not(.sec--sky):has(+ .xp){padding-bottom:var(--s4)}
+  .sec:not(.sec--metal2) + .sec:not(.sec--metal2),.xp + .sec{padding-top:var(--s4)}
+  .sec:not(.sec--metal2):has(+ .xp){padding-bottom:var(--s4)}
   .pausa + .sec{padding-top:var(--s4)}
 }
-@media (min-width:900px){.sec{padding-top:var(--s7);padding-bottom:var(--s7)}.sec--roofed{padding-bottom:calc(var(--s7) + clamp(56px,11vw,160px))}}
-.roof-base{position:absolute;left:0;bottom:-1px;width:100%;height:clamp(56px,11vw,160px);display:block}
-.roof-base polygon{fill:var(--ink)}
+@media (min-width:900px){.sec{padding-top:var(--s7);padding-bottom:var(--s7)}}
 
 /* titulares: serif a gran escala, en líneas fijas que se revelan con máscara; una palabra en cursiva */
 .display{font-family:var(--f-serif);font-weight:300;font-size:clamp(56px,18.4vw,84px);line-height:.95;letter-spacing:-.015em}
@@ -174,7 +168,6 @@ button{font:inherit;color:inherit}
 @supports (overflow:clip){.ln{overflow:visible;overflow-y:clip}}
 .ln>span{display:block}
 .lead{margin-top:var(--s3);font-size:clamp(19px,1.9vw,24px);line-height:1.45;max-width:34ch;color:var(--paper-2)}
-.sec--sky .lead{color:var(--ink-soft)}
 
 /* panel de imagen: se abre desde una junta central, como el ventanal */
 .pane{position:relative;overflow:hidden;background:#2a2c2b}
@@ -362,15 +355,15 @@ button{font:inherit;color:inherit}
 .glamp__title{font-family:var(--f-serif);font-weight:300;font-size:clamp(54px,15vw,120px);line-height:.92;letter-spacing:-.015em;text-wrap:balance}
 .glamp__title em{font-style:italic}
 .glamp__sub{margin-top:12px;font-size:clamp(19px,1.9vw,24px);line-height:1.35;color:var(--paper-2)}
-.metraje{display:flex;align-items:flex-start;gap:12px;margin-top:var(--s4);color:var(--ink)}
+.metraje{display:flex;align-items:flex-start;gap:12px;margin-top:var(--s4);color:var(--paper)}
 .metraje__num{display:inline-block;font-family:var(--f-display);font-weight:300;font-size:clamp(104px,30vw,184px);line-height:.78;letter-spacing:-.02em;font-variant-numeric:lining-nums proportional-nums;white-space:nowrap}
 .metraje__side{display:flex;flex-direction:column;gap:8px;padding-top:4px}
 .metraje__unit{font-family:var(--f-display);font-weight:300;font-size:clamp(36px,9vw,52px);line-height:.9}
-.metraje__label,.datos dt{font-size:14px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
-.glamp__body{margin-top:var(--s4);color:var(--ink-soft);max-width:36ch}
+.metraje__label,.datos dt{font-size:14px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--paper-3)}
+.glamp__body{margin-top:var(--s4);color:var(--paper-2);max-width:36ch}
 @media (min-width:900px){.glamp__body{font-size:20px;line-height:1.5}}
 .datos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s4) var(--s3);margin-top:var(--s4)}
-.datos dd{margin-top:8px;font-family:var(--f-display);font-weight:300;font-size:clamp(28px,7.6vw,36px);line-height:1.02;color:var(--ink)}
+.datos dd{margin-top:8px;font-family:var(--f-display);font-weight:300;font-size:clamp(28px,7.6vw,36px);line-height:1.02;color:var(--paper)}
 .glamp .carrusel{margin-top:var(--s5)}
 /* VIP espejado */
 .glamp--flip .glamp__over{text-align:right}
@@ -395,17 +388,15 @@ button{font:inherit;color:inherit}
 .carrusel__track:focus-visible{outline-offset:-3px}
 .carrusel__slide{flex:0 0 80%;scroll-snap-align:start;min-width:0}
 .carrusel__pane{aspect-ratio:1/1}
-.carrusel__cap{margin-top:14px;font-size:12px;font-weight:600;line-height:1.5;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+.carrusel__cap{margin-top:14px;font-size:12px;font-weight:600;line-height:1.5;letter-spacing:.14em;text-transform:uppercase;color:var(--paper-2)}
 @media (min-width:900px){.carrusel__cap{font-size:13px}}
 .carrusel__ui{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin-top:var(--s3)}
 .carrusel__count{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
 .carrusel__btns{display:flex;gap:8px}
 .carrusel__btn{width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;padding:0;background:none;color:inherit;border:1px solid var(--paper);cursor:pointer;transition:background-color .3s var(--ease),color .3s var(--ease)}
-.sec--sky .carrusel__btn{border-color:var(--ink)}
 .carrusel__btn svg{stroke:currentColor;stroke-width:1.6;fill:none}
 .carrusel__btn:disabled{opacity:.32;cursor:default}
-.sec--sky .carrusel__btn:not(:disabled):hover{background:var(--ink);color:var(--sky)}
-.sec:not(.sec--sky) .carrusel__btn:not(:disabled):hover{background:var(--paper);color:var(--ink)}
+.carrusel__btn:not(:disabled):hover{background:var(--paper);color:var(--ink)}
 @media (min-width:900px){
   .carrusel__track{gap:var(--s3);padding:0;margin:0;scroll-padding-inline:0}
   .carrusel__slide{flex-basis:calc((100% - 2 * var(--s3)) / 3)}
@@ -489,7 +480,7 @@ button{font:inherit;color:inherit}
   .lb__stage{flex:0 1 auto;width:100%;aspect-ratio:var(--ar,4/3)}
 }
 
-/* ---------- movimiento: un solo lenguaje (el techo se dibuja, el vidrio se abre, el texto sube) ---------- */
+/* ---------- movimiento: un solo lenguaje (el vidrio se abre, el texto sube, las fotos tienen profundidad) ---------- */
 @media (prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}
   /* portada: la foto se asienta, el nombre sube desde su franja y el resto llega después */
