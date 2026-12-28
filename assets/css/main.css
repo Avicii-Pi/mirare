@@ -29,7 +29,6 @@
   --paper-2:#d8d2c7;
   --paper-3:#aaa397;
   --ink-2:#1b1e1f;        /* metal 2: segundo tono de metal, para separar capítulos oscuros sin líneas */
-  --sky-mid:#ccd4d1;      /* cielo medio: color de carga de las imágenes claras */
   --cedar:#c79f73;        /* madera, solo acento */
   --f-display:"Sofia Sans Extra Condensed","Arial Narrow",sans-serif;
   --f-text:"Sofia Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -138,8 +137,6 @@ button{font:inherit;color:inherit}
 .note{position:absolute;right:4px;bottom:2px;z-index:1;max-width:min(300px,calc(100% - 24px));padding:10px 10px;color:var(--paper);font-size:12px;font-weight:600;line-height:1.35;letter-spacing:.14em;text-transform:uppercase;text-align:right;text-wrap:balance;
   text-shadow:0 1px 2px rgba(20,22,23,.9),0 0 14px rgba(20,22,23,.7);pointer-events:none}
 .note::before{content:"";position:absolute;z-index:-1;inset:-12px -8px -10px -26px;background:radial-gradient(closest-side,rgba(20,22,23,.9) 0%,rgba(20,22,23,.82) 52%,rgba(20,22,23,.4) 80%,rgba(20,22,23,0) 100%)}
-/* color de carga claro para los marcos cuya imagen es clara (cielo, muros): así no hay un destello oscuro */
-.xp__frame.ph-claro{background-color:var(--sky-mid)}
 .note--top{top:calc(var(--head-h) + 4px);bottom:auto}
 .note--hero{z-index:3}
 .note--hero::before,.note--velo::before{content:none} /* el velo de la escena ya hace de fondo: sin halo */
