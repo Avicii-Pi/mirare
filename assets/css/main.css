@@ -191,12 +191,9 @@ button{font:inherit;color:inherit}
 .xp--live .xp__copy{will-change:transform}
 .pane img{object-fit:cover;object-position:var(--pos)}
 @media (max-width:899px){.has-vert img{object-position:var(--vpos,50% 50%)}}
-/* ---------- "Refugios del viento": tres variantes para elegir ----------
-   A "Cine" (por defecto): los tres tiempos son renders a pantalla completa que se suceden en una escena fija,
-     con el texto encima, abajo a la izquierda, sobre un velo.
-   B "Editorial": a un lado las tres frases (la actual en blanco cálido, las otras atenuadas) y al otro una
-     foto alta que cambia con fundido. En el teléfono, la foto arriba y las frases debajo.
-   C "Una sola imagen": el titular y su párrafo sobre un solo render a pantalla completa; sin los tres tiempos.
+/* ---------- "Refugios del viento" (A "Cine", elegida por Gozz el 27-12) ----------
+   Los tres tiempos son renders a pantalla completa que se suceden en una escena fija bajo la cabecera,
+   con el texto encima, abajo a la izquierda, sobre un velo, y un indicador fino 01 / 03.
    Sin JS, con movimiento reducido o sin observador: un render y los tres tiempos completos debajo.
    Sin fondo claro, sin líneas de techo y sin numerales gigantes. */
 .refugios{padding-bottom:0}
@@ -218,7 +215,7 @@ button{font:inherit;color:inherit}
   .viento__steps{display:grid;grid-template-columns:repeat(3,1fr);column-gap:var(--s4);padding:var(--s5) var(--gutter) var(--s7)}
   .viento__step+.viento__step{margin-top:0}
 }
-/* con movimiento (JS, A y B): las tres miradas se apilan; la actual entra con fundido y un acercamiento muy lento */
+/* con movimiento (JS): las tres miradas se apilan; la actual entra con fundido y un acercamiento muy lento */
 .viento--live .viento__shot--1,.viento--live .viento__shot--3{display:block}
 .viento--live .viento__shot{z-index:1;opacity:0;transition:opacity 0s linear 1.2s}
 .viento--live .viento__shot>picture{transform:scale(var(--z,1));transform-origin:var(--zo,50% 22%);transition:transform 0s linear 1.2s}
@@ -229,22 +226,22 @@ button{font:inherit;color:inherit}
 .viento--live[data-step="2"] .viento__shot--2>picture,
 .viento--live[data-step="3"] .viento__shot--3>picture{transform:scale(calc(var(--z,1) * 1.07));transition:transform 9s cubic-bezier(.22,.1,.3,1)}
 
-/* A "Cine": escena fija a pantalla completa, texto abajo a la izquierda e indicador 01 / 03 */
-/* la escena se fija bajo la cabecera, así los techos nunca quedan tapados */
-[data-variante="a"] .viento--live{height:calc(100svh - var(--head-h) + 170svh)}
-[data-variante="a"] .viento--live .viento__pin{position:sticky;top:var(--head-h);height:calc(100svh - var(--head-h));overflow:hidden}
-[data-variante="a"] .viento--live .viento__media{position:absolute;inset:0;aspect-ratio:auto}
-[data-variante="a"] .viento--live .viento__veil{display:block;background:
+/* escena fija a pantalla completa bajo la cabecera (así los techos nunca quedan tapados),
+   texto abajo a la izquierda e indicador 01 / 03 */
+.viento--live{height:calc(100svh - var(--head-h) + 170svh)}
+.viento--live .viento__pin{position:sticky;top:var(--head-h);height:calc(100svh - var(--head-h));overflow:hidden}
+.viento--live .viento__media{position:absolute;inset:0;aspect-ratio:auto}
+.viento--live .viento__veil{display:block;background:
   linear-gradient(180deg,rgba(20,22,23,.84) 0,rgba(20,22,23,.62) 56px,rgba(20,22,23,0) 170px),
   linear-gradient(0deg,rgba(20,22,23,.94) 0%,rgba(20,22,23,.8) 24%,rgba(20,22,23,.38) 44%,rgba(20,22,23,0) 62%)}
-[data-variante="a"] .viento--live .viento__note,[data-variante="c"] .viento__note{top:8px;bottom:auto;right:calc(var(--gutter) - 10px)}
+.viento--live .viento__note{top:8px;bottom:auto;right:calc(var(--gutter) - 10px)}
 /* sobre el velo superior la nota no necesita halo */
-[data-variante="a"] .viento--live .viento__note::before,[data-variante="c"] .viento__note::before{content:none}
-[data-variante="a"] .viento--live .viento__steps{position:absolute;z-index:3;left:var(--gutter);right:var(--gutter);bottom:calc(var(--s5) + env(safe-area-inset-bottom,0px));padding:0}
-[data-variante="a"] .viento--live .viento__step{position:absolute;left:0;right:0;bottom:0;margin:0;opacity:0;transform:translate3d(0,18px,0);transition:opacity .45s var(--ease),transform .9s var(--ease)}
-[data-variante="a"] .viento--live .viento__step.is-current{opacity:1;transform:none;transition-delay:.15s}
-[data-variante="a"] .viento--live .viento__title{font-size:clamp(48px,13.4vw,64px)}
-[data-variante="a"] .viento--live .viento__count{display:flex;position:absolute;z-index:3;top:10px;left:var(--gutter);align-items:center;gap:10px;min-height:32px;
+.viento--live .viento__note::before{content:none}
+.viento--live .viento__steps{position:absolute;z-index:3;left:var(--gutter);right:var(--gutter);bottom:calc(var(--s5) + env(safe-area-inset-bottom,0px));padding:0}
+.viento--live .viento__step{position:absolute;left:0;right:0;bottom:0;margin:0;opacity:0;transform:translate3d(0,18px,0);transition:opacity .45s var(--ease),transform .9s var(--ease)}
+.viento--live .viento__step.is-current{opacity:1;transform:none;transition-delay:.15s}
+.viento--live .viento__title{font-size:clamp(48px,13.4vw,64px)}
+.viento--live .viento__count{display:flex;position:absolute;z-index:3;top:10px;left:var(--gutter);align-items:center;gap:10px;min-height:32px;
   font-family:var(--f-display);font-weight:300;font-size:18px;line-height:1;letter-spacing:.06em;color:var(--paper);font-variant-numeric:tabular-nums}
 .viento__n{display:grid}
 .viento__n>span{grid-area:1/1;opacity:0;transition:opacity .4s var(--ease)}
@@ -255,61 +252,19 @@ button{font:inherit;color:inherit}
 .viento[data-step="2"] .viento__bar>span{transform:scaleX(.6667)}
 .viento[data-step="3"] .viento__bar>span{transform:none}
 @media (min-width:900px){
-  [data-variante="a"] .viento--live{height:calc(100vh - var(--head-h) + 170vh)}
-  [data-variante="a"] .viento--live .viento__pin{height:calc(100vh - var(--head-h))}
-  [data-variante="a"] .viento--live .viento__veil{background:
+  .viento--live{height:calc(100vh - var(--head-h) + 170vh)}
+  .viento--live .viento__pin{height:calc(100vh - var(--head-h))}
+  .viento--live .viento__veil{background:
     linear-gradient(180deg,rgba(20,22,23,.84) 0,rgba(20,22,23,.6) 60px,rgba(20,22,23,0) 180px),
     linear-gradient(0deg,rgba(20,22,23,.9) 0%,rgba(20,22,23,.62) 26%,rgba(20,22,23,.2) 46%,rgba(20,22,23,0) 60%),
     linear-gradient(90deg,rgba(20,22,23,.5) 0%,rgba(20,22,23,.16) 40%,rgba(20,22,23,0) 62%)}
-  [data-variante="a"] .viento--live .viento__steps{right:auto;width:min(62vw,940px);bottom:var(--s6)}
-  [data-variante="a"] .viento--live .viento__title{font-size:clamp(88px,7.4vw,136px);line-height:.92}
-  [data-variante="a"] .viento--live .viento__step p{margin-top:var(--s3);font-size:clamp(21px,1.6vw,26px);max-width:36ch}
-  [data-variante="a"] .viento--live .viento__count{top:auto;left:auto;right:var(--gutter);bottom:calc(var(--s6) + 4px)}
+  .viento--live .viento__steps{right:auto;width:min(62vw,940px);bottom:var(--s6)}
+  .viento--live .viento__title{font-size:clamp(88px,7.4vw,136px);line-height:.92}
+  .viento--live .viento__step p{margin-top:var(--s3);font-size:clamp(21px,1.6vw,26px);max-width:36ch}
+  .viento--live .viento__count{top:auto;left:auto;right:var(--gutter);bottom:calc(var(--s6) + 4px)}
   /* mirada 01 en escritorio: encuadre sobre los volúmenes, sin el estacionamiento */
-  [data-variante="a"] .viento__shot--1{--z:1.32;--zo:24% 22%}
+  .viento__shot--1{--z:1.32;--zo:24% 22%}
   .viento__shot--2,.viento__shot--3{--zo:50% 30%}
-}
-
-/* B "Editorial": foto alta que cambia con fundido y las tres frases en lista, la actual destacada */
-[data-variante="b"] .viento--live{height:calc(100svh - var(--head-h) + 150svh)}
-[data-variante="b"] .viento--live .viento__pin{position:sticky;top:var(--head-h);height:calc(100svh - var(--head-h));display:flex;flex-direction:column}
-[data-variante="b"] .viento--live .viento__media{aspect-ratio:auto;flex:0 0 min(54%,calc(100% - 292px))}
-[data-variante="b"] .viento--live .viento__steps{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:var(--s3) var(--gutter)}
-[data-variante="b"] .viento--live .viento__step{margin:0}
-/* velo bajo y suave para la nota: el patio tiene grava clara en esa esquina */
-[data-variante="b"] .viento--live .viento__veil{display:block;background:linear-gradient(0deg,rgba(20,22,23,.66) 0,rgba(20,22,23,.3) 48px,rgba(20,22,23,0) 120px)}
-[data-variante="b"] .viento--live .viento__title{font-size:clamp(30px,8.4vw,36px);transition:opacity .6s var(--ease)}
-[data-variante="b"] .viento--live .viento__step p{margin-top:6px;font-size:17px;line-height:1.4;transition:opacity .6s var(--ease)}
-/* atenuadas: titular a 3,4:1 (texto grande) y frase a 5,3:1 sobre el metal negro */
-[data-variante="b"] .viento--live .viento__step:not(.is-current) .viento__title{opacity:.4}
-[data-variante="b"] .viento--live .viento__step:not(.is-current) p{opacity:.62}
-@media (min-width:900px){
-  [data-variante="b"] .viento--live{height:calc(100vh - var(--head-h) + 150vh)}
-  [data-variante="b"] .viento--live .viento__pin{height:calc(100vh - var(--head-h));display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--s4);align-items:center;padding:0 var(--gutter)}
-  [data-variante="b"] .viento--live .viento__media{grid-column:6 / -1;grid-row:1;height:calc(100% - 2 * var(--s3));margin-right:calc(var(--gutter) * -1)}
-  [data-variante="b"] .viento--live .viento__steps{grid-column:1 / span 5;grid-row:1;gap:var(--s5);padding:0}
-  [data-variante="b"] .viento--live .viento__title{font-size:clamp(54px,4.6vw,84px)}
-  [data-variante="b"] .viento--live .viento__step p{margin-top:var(--s2);font-size:clamp(19px,1.4vw,23px);max-width:34ch}
-  [data-variante="b"] .viento__shot--1{--z:1.12;--zo:20% 26%}
-}
-
-/* C "Una sola imagen": el titular y su párrafo sobre un render a pantalla completa (patio: los techos quebrados) */
-.refugios[data-variante="c"]{display:flex;flex-direction:column;justify-content:flex-end;min-height:100svh;padding:calc(var(--head-h) + var(--s6)) var(--gutter) var(--s5);overflow:hidden}
-[data-variante="c"] .idea__head{position:relative;z-index:3}
-[data-variante="c"] .viento,[data-variante="c"] .viento__pin{position:static;margin:0}
-/* la foto empieza bajo la cabecera y crece desde arriba: la línea de los techos queda siempre a la vista */
-[data-variante="c"] .viento__media{position:absolute;inset:var(--head-h) 0 0 0;aspect-ratio:auto}
-[data-variante="c"] .viento__shot>picture{transform-origin:50% 12%}
-[data-variante="c"] .viento__veil{display:block;background:
-  linear-gradient(180deg,rgba(20,22,23,.84) 0,rgba(20,22,23,.62) 56px,rgba(20,22,23,0) 170px),
-  linear-gradient(0deg,rgba(20,22,23,.94) 0%,rgba(20,22,23,.82) 30%,rgba(20,22,23,.4) 52%,rgba(20,22,23,0) 70%)}
-[data-variante="c"] .viento__steps,[data-variante="c"] .viento__count{display:none}
-@media (min-width:900px){
-  .refugios[data-variante="c"]{min-height:100vh;padding-bottom:var(--s6)}
-  [data-variante="c"] .viento__veil{background:
-    linear-gradient(180deg,rgba(20,22,23,.84) 0,rgba(20,22,23,.6) 60px,rgba(20,22,23,0) 180px),
-    linear-gradient(0deg,rgba(20,22,23,.9) 0%,rgba(20,22,23,.66) 28%,rgba(20,22,23,.22) 50%,rgba(20,22,23,0) 64%),
-    linear-gradient(90deg,rgba(20,22,23,.4) 0%,rgba(20,22,23,0) 50%)}
 }
 
 /* El lugar: columna de texto y render grande que sale por el borde derecho (asimétrico) */

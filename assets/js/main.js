@@ -4,17 +4,6 @@
   var doc = document;
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  /* "Refugios del viento": variante elegible por la dirección (?refugios=b o ?refugios=c); cualquier otro
-     valor, o ninguno, usa A. Se marca antes de medir nada. Cuando Gozz elija, se quitan las otras dos. */
-  var refSec = doc.querySelector('[data-refugios]');
-  var refVar = 'a';
-  if (refSec) {
-    var qm = /[?&]refugios=([^&#]*)/.exec(window.location.search);
-    var qv = qm ? decodeURIComponent(qm[1]).toLowerCase() : '';
-    refVar = (qv === 'b' || qv === 'c') ? qv : 'a';
-    refSec.setAttribute('data-variante', refVar);
-  }
-
   /* Video de portada: solo se inserta si hay ruta en data-video-v (teléfono) o data-video-h (escritorio).
      Con movimiento reducido o ahorro de datos, queda la foto. El video aparece con fundido cuando ya se
      reproduce; si falla, se quita y la foto sigue ahí, sin parpadeo. */
@@ -227,17 +216,15 @@
       return { el: el, frame: el.querySelector('.xp__frame'), pic: el.querySelector('.xp__frame > picture'),
         copy: el.querySelector('.xp__copy'), k0: parseFloat(el.getAttribute('data-xp')) || 0.74 };
     });
-    /* A y B: escena fija con tres miradas; C no tiene tiempos, solo el acercamiento de su render */
-    var vi = refVar === 'c' ? null : doc.querySelector('[data-viento]');
+    var vi = doc.querySelector('[data-viento]');
     var viSteps = vi ? Array.prototype.slice.call(vi.querySelectorAll('.viento__step')) : [];
     var viPin = vi ? vi.querySelector('.viento__pin') : null;
     var viCur = -1;
     var viTop = 0;
-    var cz = (refVar === 'c' && refSec) ? refSec.querySelector('.viento__shot--2 > picture') : null;
     var clamp01 = function (v) { return v < 0 ? 0 : (v > 1 ? 1 : v); };
     var easeOut = function (t) { return 1 - Math.pow(1 - t, 3); };
     if (vi) vi.classList.add('viento--live');
-    /* altura a la que se fija la escena (0 en A, bajo la cabecera en B) */
+    /* altura a la que se fija la escena (bajo la cabecera) */
     var measurePin = function () { viTop = viPin ? (parseFloat(window.getComputedStyle(viPin).top) || 0) : 0; };
     measurePin();
     xps.forEach(function (x) { x.el.classList.add('xp--live'); });
@@ -248,7 +235,6 @@
       var xr = xps.map(function (x) { return x.el.getBoundingClientRect(); });
       var vr = vi ? vi.getBoundingClientRect() : null;
       var pinH = viPin ? viPin.getBoundingClientRect().height : 0;
-      var cr = cz ? refSec.getBoundingClientRect() : null;
 
       par.forEach(function (p, i) {
         var r = pr[i];
@@ -270,10 +256,6 @@
           x.copy.style.transform = 'translate3d(0,' + ((1 - o) * 28).toFixed(1) + 'px,0)';
         }
       });
-      if (cz && cr.bottom > 0 && cr.top < vh) {
-        /* C: acercamiento lento ligado al paso por la pantalla, de 1 a 1,1 */
-        cz.style.transform = 'scale(' + (1 + 0.1 * clamp01((vh - cr.top) / (vh + cr.height))).toFixed(4) + ')';
-      }
       if (vi) {
         /* escena y texto están fijos: el tiempo actual sale del avance dentro de la sección.
            Antes de que la escena asome no hay mirada activa, así el fundido y el acercamiento
