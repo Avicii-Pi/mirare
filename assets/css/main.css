@@ -72,9 +72,10 @@ button{font:inherit;color:inherit}
 .site-head.is-solid,.site-head.is-open{color:var(--paper)}
 .site-head.is-solid::before{opacity:1}
 .brand{font-family:var(--f-display);font-weight:300;font-size:32px;line-height:1;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;position:relative;z-index:2}
-/* hueco del logo vectorial (build.py lo pone si existe web/assets/logo/logo.svg) */
-.brand__logo{display:block;height:26px;width:auto}
-@media (min-width:900px){.brand__logo{height:30px}}
+/* logo oficial (vector de Gozz, sin redibujar): un <symbol> en línea que toma el color del texto */
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+.brand__logo{display:block;height:22px;width:auto;aspect-ratio:806.758/212.566}
+@media (min-width:900px){.brand__logo{height:26px}}
 .menu-btn{position:relative;z-index:2;min-height:44px;padding:0 0 0 12px;background:none;border:0;display:inline-flex;align-items:center;gap:12px;font-weight:600;font-size:16px;cursor:pointer}
 .menu-btn__icon{width:22px;height:9px;border-top:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transition:transform .5s var(--ease)}
 .is-open .menu-btn__icon{transform:scaleY(.2)}
@@ -114,7 +115,8 @@ button{font:inherit;color:inherit}
 /* máscara para que el nombre suba desde su propia franja; el relleno deja espacio a la tilde */
 .hero-name{display:block;overflow:hidden;padding:.16em .1em .02em .05em;margin:-.16em -.1em -.02em -.1em}
 .hero-name__in{display:block;font-family:var(--f-display);font-weight:300;font-size:min(calc((100vw - 2 * var(--gutter)) / 1.56),23svh);line-height:.8;letter-spacing:-.01em}
-.hero-logo{display:block;height:.8em;width:auto;max-width:100%}
+.hero-logo{display:block;width:min(100%,560px);height:auto;aspect-ratio:806.758/212.566}
+.hero-name__in--logo{font-size:inherit;line-height:0}
 .hero-sub{display:block;margin-top:14px;font-family:var(--f-text);font-weight:600;font-size:15px;line-height:1.2;letter-spacing:.22em;text-transform:uppercase}
 .hero-foot{margin-top:18px;padding-top:16px;border-top:1px solid rgba(239,233,223,.34)}
 .hero-tag{font-family:var(--f-serif);font-weight:300;font-size:clamp(28px,8vw,34px);line-height:1.02;letter-spacing:-.01em}
@@ -127,6 +129,7 @@ button{font:inherit;color:inherit}
   .hero-copy{bottom:28px;display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--s4);align-items:end}
   .hero-title{grid-column:1 / span 7}
   .hero-name__in{font-size:min(23vw,38vh,420px)}
+  .hero-logo{width:min(100%,calc(30vh * 3.795))}
   .hero-sub{margin-top:24px;font-size:17px;letter-spacing:.26em}
   .hero-foot{grid-column:8 / span 5;justify-self:end;margin:0;padding:0 0 4px;border:0}
   .hero-tag{font-size:clamp(36px,3.1vw,54px)}
@@ -433,6 +436,7 @@ button{font:inherit;color:inherit}
 
 /* Pie */
 .site-foot{padding:var(--s5) var(--gutter) max(var(--s5),env(safe-area-inset-bottom));border-top:1px solid var(--ink-line);color:var(--paper-3);font-size:16px;background:var(--ink)}
+.foot-logo{display:block;width:112px;height:auto;aspect-ratio:806.758/212.566;margin-bottom:var(--s3);color:var(--paper)}
 .site-foot__title{font-size:16px;font-weight:600;color:var(--paper);margin-bottom:6px}
 .site-foot p{max-width:62ch}
 .site-foot__line{margin-top:var(--s3)}
@@ -467,7 +471,12 @@ button{font:inherit;color:inherit}
      y se queda en el tope. Solo con JS (.hero-zoom); si hay video, el video lo reemplaza. */
   .hero-zoom img{transform-origin:50% 45%;animation:drift var(--zt,28s) cubic-bezier(.28,.08,.42,1) both}
   .hero-zoom.has-video img{animation:none}
-  .hero-name__in{animation:rise-in 1.3s var(--ease) .2s both}
+  .hero-name__in:not(.hero-name__in--logo){animation:rise-in 1.3s var(--ease) .2s both}
+  /* entrada del logo: se revela de izquierda a derecha, siguiendo el arco, una sola vez.
+     Solo con JS (.js en <html>); al terminar queda el estado normal (visible), así nunca queda oculto */
+  .js .hero-logo{-webkit-mask-image:linear-gradient(90deg,#000 45%,transparent 55%);mask-image:linear-gradient(90deg,#000 45%,transparent 55%);
+    -webkit-mask-size:250% 100%;mask-size:250% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+    -webkit-mask-position:0 0;mask-position:0 0;animation:logo-in 1.3s cubic-bezier(.5,0,.2,1) .25s backwards}
   .hero-sub{animation:up .9s var(--ease) .5s both}
   .hero-foot{animation:up .9s var(--ease) .65s both}
   .hero-cue{animation:up .9s var(--ease) .8s both}
@@ -507,6 +516,7 @@ button{font:inherit;color:inherit}
   .lb__stage picture{transition:opacity .4s var(--ease)}
   .lb__stage picture.is-leaving{opacity:0}
 }
+@keyframes logo-in{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
 @keyframes rise-in{from{transform:translate3d(0,108%,0)}to{transform:none}}
 /* tope del acercamiento: 1,07 en el teléfono (el recorte vertical mide 608×1080) y 1,06 en escritorio */
 @keyframes drift{from{transform:scale(1)}to{transform:scale(var(--zmax,1.07))}}
