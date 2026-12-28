@@ -32,24 +32,6 @@
     }
   }
 
-  /* El trazo del techo del cierre: longitud real en pantalla para dibujarlo completo */
-  var roofs = doc.querySelectorAll('.cierre__roof');
-  function measureRoofs() {
-    roofs.forEach(function (svg) {
-      var line = svg.querySelector('polyline');
-      var r = svg.getBoundingClientRect();
-      var sx = r.width / 1000, sy = r.height / 100;
-      var pts = line.getAttribute('points').trim().split(/\s+/).map(function (p) { return p.split(',').map(Number); });
-      var len = 0;
-      for (var i = 1; i < pts.length; i++) {
-        len += Math.hypot((pts[i][0] - pts[i - 1][0]) * sx, (pts[i][1] - pts[i - 1][1]) * sy);
-      }
-      svg.style.setProperty('--len', Math.ceil(len + 20) + 'px');
-    });
-  }
-  measureRoofs();
-  window.addEventListener('resize', measureRoofs, { passive: true });
-
   /* Cabecera: se vuelve sólida al bajar */
   var head = doc.querySelector('[data-head]');
   var ticking = false;
