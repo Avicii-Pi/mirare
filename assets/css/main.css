@@ -522,8 +522,8 @@ button{font:inherit;color:inherit}
 }
 @keyframes logo-in{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
 @keyframes rise-in{from{transform:translate3d(0,108%,0)}to{transform:none}}
-/* tope del acercamiento: 1,07 en el teléfono (el recorte vertical mide 608×1080) y 1,06 en escritorio */
-@keyframes drift{from{transform:scale(1)}to{transform:scale(var(--zmax,1.07))}}
+/* tope del acercamiento: 1,04 en el teléfono (el recorte vertical mide 528×941; con 1,07 se ablandaba) y 1,06 en escritorio */
+@keyframes drift{from{transform:scale(1)}to{transform:scale(var(--zmax,1.04))}}
 @keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:no-preference) and (min-width:900px){
