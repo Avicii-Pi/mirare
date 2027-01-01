@@ -157,6 +157,9 @@ button{font:inherit;color:inherit}
   .sec:not(.sec--metal2) + .sec:not(.sec--metal2),.xp + .sec{padding-top:var(--s4)}
   .sec:not(.sec--metal2):has(+ .xp){padding-bottom:var(--s4)}
   .pausa + .sec{padding-top:var(--s4)}
+  /* con ese margen reducido, el enlace del menú dejaba el titular bajo la cabecera (El lugar, Cafetería):
+     llegan con el mismo aire que las demás secciones */
+  .sec:not(.sec--metal2) + .sec:not(.sec--metal2),.xp + .sec,.pausa + .sec{scroll-margin-top:var(--head-h)}
 }
 @media (min-width:900px){.sec{padding-top:var(--s7);padding-bottom:var(--s7)}}
 
@@ -269,11 +272,28 @@ button{font:inherit;color:inherit}
 .lugar{padding-bottom:0}
 .lugar__media{aspect-ratio:3/4;margin:var(--s5) calc(var(--gutter) * -1) 0}
 @media (min-width:900px){
-  .lugar{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--s4);align-items:start}
+  .lugar__pin{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--s4);align-items:start}
   .lugar__head{grid-column:1 / span 4;padding-top:var(--s2)}
   .lugar__head .display{font-size:clamp(80px,7vw,124px)}
   .lugar__head .lead{margin-top:var(--s4);font-size:clamp(21px,1.7vw,27px);line-height:1.42;max-width:24ch}
   .lugar__media{grid-column:5 / -1;margin:0 calc(var(--gutter) * -1) 0 0;aspect-ratio:auto;height:min(calc(100vh - var(--head-h) - 48px),860px);min-height:560px}
+}
+/* Pausa al bajar (31-12): scroll nativo con sticky, sin tocar la rueda. Un espaciador invisible (::after) después de la parte
+   fija le da el tramo en que se queda quieta. Solo con JS (.lugar--live) y sin movimiento reducido.
+   Escritorio: título y foto juntos, fijos bajo la cabecera durante 70vh; el enlace del menú llega justo al inicio de la pausa.
+   Teléfono vertical: el título pasa y la foto queda a pantalla completa bajo la cabecera durante 50svh.
+   Teléfono apaisado: sin pausa (la foto cabría como una franja). El acercamiento lo escribe el JS en la foto (transform):
+   --lzk es cuánto se acerca y --lzo el punto hacia el que se acerca, alto en la foto para que los techos no se corten. */
+@media (prefers-reduced-motion:no-preference) and (max-width:899px) and (max-aspect-ratio:3/4){
+  .lugar--live{--lzk:1.02;--lzo:50% 20%}
+  .lugar--live .lugar__media{position:sticky;top:var(--head-h);height:calc(100vh - var(--head-h));height:calc(100svh - var(--head-h));aspect-ratio:auto}
+  .lugar--live .lugar__pin::after{content:"";display:block;height:50vh;height:50svh}
+}
+@media (prefers-reduced-motion:no-preference) and (min-width:900px){
+  .lugar--live{--lzk:1.05;--lzo:60% 12%;scroll-margin-top:calc(var(--head-h) - var(--s7))}
+  .lugar--live::after{content:"";display:block;height:70vh}
+  .lugar--live .lugar__pin{position:sticky;top:var(--head-h);height:calc(100vh - var(--head-h));align-content:center}
+  .lugar--live .lugar__media{min-height:0}
 }
 
 /* La pausa: un momento solo de letra, centrado y con aire */

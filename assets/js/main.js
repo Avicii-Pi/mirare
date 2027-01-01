@@ -206,8 +206,30 @@
     var clamp01 = function (v) { return v < 0 ? 0 : (v > 1 ? 1 : v); };
     var easeOut = function (t) { return 1 - Math.pow(1 - t, 3); };
     if (vi) vi.classList.add('viento--live');
+    /* El lugar: pausa al bajar. La escena queda fija con sticky (CSS, scroll nativo); aquí solo se pone la clase y,
+       durante la pausa, la foto se acerca muy despacio según el avance (1,05 en escritorio, 1,02 en el teléfono;
+       reversible al subir). La parte fija es el bloque entero en escritorio y la foto en el teléfono. */
+    var lug = doc.querySelector('[data-lugar]');
+    var lugFixed = lug ? [lug.querySelector('.lugar__pin'), lug.querySelector('.lugar__media')] : [];
+    var lugPic = lug ? lug.querySelector('.lugar__media > picture') : null;
+    var lugSt = null, lugRun = 0, lugK = 1, lugOx = 0, lugOy = 0;
+    if (lug) lug.classList.add('lugar--live');
     /* altura a la que se fija la escena (bajo la cabecera) */
-    var measurePin = function () { viTop = viPin ? (parseFloat(window.getComputedStyle(viPin).top) || 0) : 0; };
+    var measurePin = function () {
+      viTop = viPin ? (parseFloat(window.getComputedStyle(viPin).top) || 0) : 0;
+      /* qué parte queda fija en esta pantalla y cuánto dura la pausa (el espaciador ::after de su contenedor) */
+      lugSt = null; lugRun = 0;
+      lugFixed.forEach(function (el) { if (el && window.getComputedStyle(el).position === 'sticky') lugSt = el; });
+      if (lugSt) {
+        var lcs = window.getComputedStyle(lug);
+        var lo = (lcs.getPropertyValue('--lzo') || '50% 50%').trim().split(/\s+/);
+        lugRun = parseFloat(window.getComputedStyle(lugSt.parentNode, '::after').height) || 0;
+        lugK = parseFloat(lcs.getPropertyValue('--lzk')) || 1;
+        /* punto del acercamiento, medido desde el centro de la foto (el origen de la profundidad no cambia) */
+        lugOx = ((parseFloat(lo[0]) || 50) / 100 - 0.5) * lugPic.offsetWidth;
+        lugOy = ((parseFloat(lo[1]) || 50) / 100 - 0.5) * lugPic.offsetHeight;
+      }
+    };
     measurePin();
     xps.forEach(function (x) { x.el.classList.add('xp--live'); });
 
@@ -217,14 +239,27 @@
       var xr = xps.map(function (x) { return x.el.getBoundingClientRect(); });
       var vr = vi ? vi.getBoundingClientRect() : null;
       var pinH = viPin ? viPin.getBoundingClientRect().height : 0;
+      /* avance de la pausa de El lugar: 0 antes de fijarse, 1 al soltarse. Mientras está fija, el espacio entre su borde
+         inferior y el de su contenedor se consume desde el largo de la pausa hasta cero. */
+      var lugZ = 1;
+      if (lugSt && lugRun > 0) {
+        var lgap = lugSt.parentNode.getBoundingClientRect().bottom - lugSt.getBoundingClientRect().bottom;
+        var lp = clamp01(1 - lgap / lugRun);
+        lugZ = 1 + (lugK - 1) * lp * lp * (3 - 2 * lp);
+      }
 
       par.forEach(function (p, i) {
         var r = pr[i];
         if (r.bottom < -80 || r.top > vh + 80) return;
         /* escala 1,07: deja un 3,5 % de margen por lado; el recorrido usa ±3 %, así nunca asoma el fondo
-           y la foto pierde el mínimo de nitidez */
+           y la foto pierde el mínimo de nitidez. Mientras la escena está fija, su marco no se mueve y la profundidad
+           se detiene con él; en El lugar se suma el acercamiento de la pausa. */
         var t = clamp01((vh - r.top) / (vh + r.height));
-        p.style.transform = 'translate3d(0,' + ((0.5 - t) * r.height * 0.06).toFixed(1) + 'px,0) scale(1.07)';
+        var tf = 'translate3d(0,' + ((0.5 - t) * r.height * 0.06).toFixed(1) + 'px,0) scale(1.07)';
+        if (p === lugPic && lugZ > 1) {
+          tf += ' translate(' + lugOx.toFixed(1) + 'px,' + lugOy.toFixed(1) + 'px) scale(' + lugZ.toFixed(4) + ') translate(' + (-lugOx).toFixed(1) + 'px,' + (-lugOy).toFixed(1) + 'px)';
+        }
+        p.style.transform = tf;
       });
       xps.forEach(function (x, i) {
         var r = xr[i];
